@@ -337,7 +337,7 @@ const Index = () => {
       {/* Floating Social Support Icons */}
       {/* <div className="fixed bottom-8 left-6 z-50">
         <a
-          href="https://chat.whatsapp.com/G3mMW8GxSg15yNRzNQ3f84"
+          href="https://chat.whatsapp.com/L8zqKCE3aFp7pL00hoVkwZ"
           target="_blank"
           rel="noopener noreferrer"
           className="flex items-center justify-center w-14 h-14 bg-green-500 hover:bg-green-600 text-white rounded-full shadow-2xl hover:scale-110 transition-all duration-300"
