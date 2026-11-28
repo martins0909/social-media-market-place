@@ -2761,15 +2761,15 @@ const Shop = () => {
               <div className="p-4 bg-gray-50 dark:bg-[#09090b]/50 rounded-xl border border-gray-200 dark:border-gray-700 space-y-3">
               <div className="flex justify-between items-center py-1 border-b border-gray-200 dark:border-gray-700 pb-2">
                 <span className="text-sm text-gray-500 dark:text-gray-400">Bank Name</span>
-                <span className="font-bold text-gray-900 dark:text-gray-100">Opay</span>
+                <span className="font-bold text-gray-900 dark:text-gray-100">Moniepoint MFB</span>
               </div>
               <div className="flex justify-between items-center py-1 border-b border-gray-200 dark:border-gray-700 pb-2">
                 <span className="text-sm text-gray-500 dark:text-gray-400">Account Number</span>
                 <div className="flex items-center gap-2">
-                  <span className="font-mono text-lg font-bold text-[#1565C0] dark:text-[#4d9cff]">7031334372</span>
+                  <span className="font-mono text-lg font-bold text-[#1565C0] dark:text-[#4d9cff]">6672547367</span>
                   <button 
                     onClick={() => {
-                      navigator.clipboard.writeText("7031334372");
+                      navigator.clipboard.writeText("6672547367");
                       toast.success("Account number copied!");
                     }}
                     className="p-1 hover:bg-[#d5e5ff] dark:hover:bg-[#0B0F14]/30 rounded transition-colors"
@@ -2780,7 +2780,7 @@ const Shop = () => {
               </div>
               <div className="flex justify-between items-center py-1 border-b border-gray-200 dark:border-gray-700 pb-2">
                 <span className="text-sm text-gray-500 dark:text-gray-400">Account Name</span>
-                <span className="font-bold text-gray-900 dark:text-gray-100">Adeosun Oluwatosin Toheeb</span>
+                <span className="font-bold text-gray-900 dark:text-gray-100">Social Media Marketplace</span>
               </div>
               <div className="flex justify-between items-center py-1">
                 <span className="text-sm text-gray-500 dark:text-gray-400">Description / Narration</span>
@@ -2804,7 +2804,7 @@ const Shop = () => {
               <Button
               variant="outline"
               onClick={() => {
-                const details = `Bank: Opay\nAccount: 7031334372\nName: Adeosun Oluwatosin Toheeb\nDescription: Bills`;
+                const details = `Bank: Moniepoint MFB\nAccount: 6672547367\nName: Social Media Marketplace\nDescription: Bills`;
                 navigator.clipboard.writeText(details);
                 toast.success("Bank details copied to clipboard!");
               }}
