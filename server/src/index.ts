@@ -2053,12 +2053,12 @@ app.get("/api/numbers/admin/transactions", async (req: Request, res: Response) =
   }
 });
 
-// ======== DAISYSMS NUMBER MODULE ========
+// ======== DARASMS NUMBER MODULE ========
 
-const DAISYSMS_BASE = "https://daisysms.io/stubs/handler_api.php";
-const DAISYSMS_API_KEY = process.env.DAISYSMS_API_KEY || "";
+const DARASMS_BASE = "https://darasms.com/stubs/handler_api.php";
+const DARASMS_API_KEY = process.env.DARASMS_API_KEY || process.env.DAISYSMS_API_KEY || "";
 
-const DAISY_HEADERS = {
+const DARASMS_HEADERS = {
   "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36",
   "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8",
   "Accept-Language": "en-US,en;q=0.9",
@@ -2074,30 +2074,30 @@ const DAISY_HEADERS = {
 };
 
 async function daisyRequest(action: string, params: Record<string, string | number | boolean> = {}) {
-  if (!DAISYSMS_API_KEY) {
+  if (!DARASMS_API_KEY) {
     throw new Error("Number provider API key is not configured");
   }
-  const query = new URLSearchParams({ api_key: DAISYSMS_API_KEY, action, ...Object.fromEntries(Object.entries(params).map(([k, v]) => [k, String(v)])) });
-  const url = `${DAISYSMS_BASE}?${query.toString()}`;
-  const res = await axios.get(url, { timeout: 20000, responseType: "text", headers: DAISY_HEADERS });
+  const query = new URLSearchParams({ api_key: DARASMS_API_KEY, action, ...Object.fromEntries(Object.entries(params).map(([k, v]) => [k, String(v)])) });
+  const url = `${DARASMS_BASE}?${query.toString()}`;
+  const res = await axios.get(url, { timeout: 20000, responseType: "text", headers: DARASMS_HEADERS });
   return String(res.data || "").trim();
 }
 
 async function daisyRequestRaw(action: string, params: Record<string, string | number | boolean> = {}) {
-  if (!DAISYSMS_API_KEY) {
+  if (!DARASMS_API_KEY) {
     throw new Error("Number provider API key is not configured");
   }
-  const query = new URLSearchParams({ api_key: DAISYSMS_API_KEY, action, ...Object.fromEntries(Object.entries(params).map(([k, v]) => [k, String(v)])) });
-  const url = `${DAISYSMS_BASE}?${query.toString()}`;
-  const res = await axios.get(url, { timeout: 20000, responseType: "text", headers: DAISY_HEADERS });
+  const query = new URLSearchParams({ api_key: DARASMS_API_KEY, action, ...Object.fromEntries(Object.entries(params).map(([k, v]) => [k, String(v)])) });
+  const url = `${DARASMS_BASE}?${query.toString()}`;
+  const res = await axios.get(url, { timeout: 20000, responseType: "text", headers: DARASMS_HEADERS });
   return { text: String(res.data || "").trim(), headers: res.headers };
 }
 
 // Proxy: DaisySMS services/prices
 app.get("/api/numbers/daisy/services", async (req: Request, res: Response) => {
   try {
-    if (!DAISYSMS_API_KEY) {
-      return res.status(503).json({ error: "DaisySMS API key is not configured" });
+    if (!DARASMS_API_KEY) {
+      return res.status(503).json({ error: "DaraSMS API key is not configured" });
     }
 
     const settings = await ensureSettings();
@@ -2111,7 +2111,7 @@ app.get("/api/numbers/daisy/services", async (req: Request, res: Response) => {
         const value = raw[key];
         if (!value || typeof value !== "object") return;
 
-        // Check if this is a flat service => {cost, count} entry (DaisySMS actual format)
+        // Check if this is a flat service => {cost, count} entry (DaraSMS actual format)
         const isFlatServiceEntry =
           value.cost !== undefined ||
           value.price !== undefined ||
@@ -2119,7 +2119,7 @@ app.get("/api/numbers/daisy/services", async (req: Request, res: Response) => {
           (value.count !== undefined && typeof value.count === "number");
 
         if (isFlatServiceEntry) {
-          // DaisySMS flat format: service => {cost, count, multi}
+          // DaraSMS flat format: service => {cost, count, multi}
           result[key] = { "187": value };
           return;
         }
@@ -2167,16 +2167,16 @@ app.get("/api/numbers/daisy/services", async (req: Request, res: Response) => {
 
     // Try getPricesVerification first
     let text = await daisyRequest("getPricesVerification");
-    console.log("Daisy getPricesVerification raw:", text.substring(0, 1000));
+    console.log("DaraSMS getPricesVerification raw:", text.substring(0, 1000));
 
     const isHtmlResponse = (t: string) => !t || t.trim().startsWith("<") || t.toLowerCase().includes("<html");
     const isProviderError = (t: string) => t.startsWith("BAD_KEY") || t.startsWith("NO") || t.startsWith("ERROR") || t.startsWith("ACCESS");
 
     if (isHtmlResponse(text) || isProviderError(text)) {
       // Try getPrices as fallback
-      console.log("Daisy: getPricesVerification failed/empty/blocked, trying getPrices");
+      console.log("DaraSMS: getPricesVerification failed/empty/blocked, trying getPrices");
       text = await daisyRequest("getPrices");
-      console.log("Daisy getPrices raw:", text.substring(0, 1000));
+      console.log("DaraSMS getPrices raw:", text.substring(0, 1000));
     }
 
     const isHtmlText = (t: string) => !t || t.trim().startsWith("<") || t.toLowerCase().includes("<html");
@@ -2209,7 +2209,7 @@ app.get("/api/numbers/daisy/services", async (req: Request, res: Response) => {
     Object.keys(normalized).forEach((s) => {
       totalEntries += Object.keys(normalized[s]).length;
     });
-    console.log("DaisySMS normalized services:", Object.keys(normalized).length, "services,", totalEntries, "entries");
+    console.log("DaraSMS normalized services:", Object.keys(normalized).length, "services,", totalEntries, "entries");
 
     res.json({ status: "success", data: normalized });
   } catch (err: any) {
@@ -2229,10 +2229,10 @@ app.get("/api/numbers/daisy/services", async (req: Request, res: Response) => {
   }
 });
 
-// Debug: test DaisySMS API key and show raw responses
+// Debug: test DaraSMS API key and show raw responses
 app.get("/api/numbers/daisy/debug", async (req: Request, res: Response) => {
   try {
-    if (!DAISYSMS_API_KEY) {
+    if (!DARASMS_API_KEY) {
       return res.status(503).json({ error: "Number provider API key is not configured" });
     }
 
@@ -2258,7 +2258,7 @@ app.get("/api/numbers/daisy/debug", async (req: Request, res: Response) => {
 
     res.json({
       apiKeyConfigured: true,
-      apiKeyPrefix: DAISYSMS_API_KEY.substring(0, 8) + "...",
+      apiKeyPrefix: DARASMS_API_KEY.substring(0, 8) + "...",
       timestamp: new Date().toISOString(),
       endpoints: { getBalance: balance, getPricesVerification: verification, getPrices: prices },
     });
@@ -2268,7 +2268,7 @@ app.get("/api/numbers/daisy/debug", async (req: Request, res: Response) => {
   }
 });
 
-// Rent a DaisySMS number
+// Rent a DaraSMS number
 app.post("/api/numbers/daisy/activations", async (req: Request, res: Response) => {
   const session = await mongoose.startSession();
   try {
@@ -2314,7 +2314,7 @@ app.post("/api/numbers/daisy/activations", async (req: Request, res: Response) =
     const activationId = parts[1];
     const phoneNumber = parts[2];
 
-    // Daisy returns the effective price in the X-Price header.
+    // DaraSMS returns the effective price in the X-Price header.
     // Read it robustly from axios headers (case-insensitive lookup).
     const headerValue =
       raw.headers["x-price"] ??
@@ -2405,7 +2405,7 @@ app.post("/api/numbers/daisy/activations", async (req: Request, res: Response) =
   }
 });
 
-// Poll DaisySMS activation status
+// Poll DaraSMS activation status
 app.get("/api/numbers/daisy/activations/status/:activationId", async (req: Request, res: Response) => {
   try {
     const { activationId } = req.params;
@@ -2431,7 +2431,7 @@ app.get("/api/numbers/daisy/activations/status/:activationId", async (req: Reque
   }
 });
 
-// Update DaisySMS activation status (done=6 or cancel=8)
+// Update DaraSMS activation status (done=6 or cancel=8)
 app.patch("/api/numbers/daisy/activations/:activationId", async (req: Request, res: Response) => {
   const session = await mongoose.startSession();
   try {
@@ -2459,7 +2459,7 @@ app.patch("/api/numbers/daisy/activations/:activationId", async (req: Request, r
     await session.withTransaction(async () => {
       await NumberActivation.updateOne({ activationId, provider: "daisy" }, { status: localStatus }).session(session).exec();
 
-      // Refund user if cancellation was accepted by Daisy and not already refunded
+      // Refund user if cancellation was accepted by DaraSMS and not already refunded
       if (cancelled && activation.status !== "cancelled" && activation.status !== "failed") {
         const refundUserId = userId || activation.userId;
         await User.updateOne({ _id: refundUserId }, { $inc: { balance: activation.priceNgn } }).session(session).exec();
@@ -2487,7 +2487,7 @@ app.patch("/api/numbers/daisy/activations/:activationId", async (req: Request, r
   }
 });
 
-// Webhook: receive SMS/OTP from DaisySMS
+// Webhook: receive SMS/OTP from DaraSMS
 app.post("/api/numbers/daisy/webhook", async (req: Request, res: Response) => {
   try {
     const data = req.body;
@@ -2500,7 +2500,7 @@ app.post("/api/numbers/daisy/webhook", async (req: Request, res: Response) => {
     }
     res.json({ ok: true });
   } catch (err) {
-    console.error("DaisySMS webhook error:", err);
+    console.error("DaraSMS webhook error:", err);
     res.status(500).json({ error: "Webhook processing failed" });
   }
 });

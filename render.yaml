@@ -43,6 +43,8 @@ services:
         sync: false
       - key: BLOOMSMS_API_KEY
         sync: false
+      - key: DARASMS_API_KEY
+        sync: false
       - key: DAISYSMS_API_KEY
         sync: false
 
